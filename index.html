@@ -1,0 +1,629 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>会社ホームページ</title>
+
+  <script>
+    "use strict";
+
+    // =====================================================
+    // ここだけ変更する設定欄
+    // =====================================================
+
+    // GitHubの設定
+    const GitHub所有者変数 = "poncho19900731";
+    const GitHubリポジトリ名変数 = "HP";
+    const GitHubブランチ名変数 = "main";
+
+    // サイトの表示設定
+    const 初期会社名変数 = "会社ホームページ";
+    const お知らせ見出し変数 = "NEWS";
+    const 管理者ボタン名変数 = "管理者ページ（GitHub）";
+
+    // 左メニューの設定
+    // 表示名を変えるときは「表示名」だけを書き換えます。
+    // 並び順を変えるときは、行ごと上下に移動します。
+    // 「識別名」はページの動作に使うので変えないでください。
+    const 左メニュー変数 = [
+      { 識別名: "home",    表示名: "トップページ" },
+      { 識別名: "works",   表示名: "開発作品" },
+      { 識別名: "blog",    表示名: "ブログ" },
+      { 識別名: "contact", 表示名: "お問い合わせ" }
+    ];
+
+    // お問い合わせフォームに住所欄を出す場合は true、
+    // 出さない場合は false にします。
+    const 住所欄を表示する変数 = true;
+
+    // =====================================================
+    // 設定欄はここまで
+    // =====================================================
+  </script>
+
+  <style>
+    :root {
+      --primary: #123452;
+      --on-primary: #ffffff;
+      --heading: #123452;
+      --link: #1a587d;
+      --border: #d9e3ea;
+      --background: #f3f6f8;
+      --menu-highlight: #e9f1f8;
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--background);
+      color: #1a2a37;
+      font: 1rem/1.7 system-ui, sans-serif;
+    }
+
+    a { color: var(--link); }
+    img { max-width: 100%; height: auto; }
+
+    header, footer {
+      padding: 1rem 5%;
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: .75rem;
+      color: inherit;
+      font-size: 1.15rem;
+      font-weight: bold;
+      text-decoration: none;
+    }
+
+    .brand img {
+      width: 56px;
+      max-height: 48px;
+      object-fit: contain;
+    }
+
+    .layout {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 190px minmax(0, 1fr);
+      gap: 1.5rem;
+      width: 100%;
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 1.5rem;
+    }
+
+    nav, main {
+      background: #fff;
+      border: 1px solid var(--border);
+    }
+
+    nav { align-self: start; padding: .5rem; }
+
+    nav a {
+      display: block;
+      padding: .65rem .5rem;
+      text-decoration: none;
+      overflow-wrap: anywhere;
+    }
+
+    nav a + a { border-top: 1px solid var(--border); }
+
+    nav a:hover, nav a[aria-current] {
+      background: var(--menu-highlight);
+    }
+
+    nav a[aria-current] { font-weight: bold; }
+
+    :focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: 3px;
+    }
+
+    main {
+      min-height: 55vh;
+      padding: clamp(1rem, 4vw, 2.5rem);
+      overflow-wrap: anywhere;
+    }
+
+    h1, h2, h3 { color: var(--heading); }
+    h1 { margin-top: 0; }
+    time { color: #516473; }
+    .prose { white-space: pre-wrap; }
+
+    .hero {
+      padding: 1.5rem 0 2rem;
+      text-align: center;
+    }
+
+    .hero img {
+      display: block;
+      width: min(100%, 620px);
+      max-height: 320px;
+      margin: 0 auto;
+      object-fit: contain;
+    }
+
+    .entry {
+      padding: 1rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .entry h2, .entry h3 { margin: .25rem 0; }
+
+    .entry img, .work-image {
+      display: block;
+      max-height: 420px;
+      object-fit: contain;
+    }
+
+    form { max-width: 44rem; }
+    label { display: block; margin: 1rem 0; }
+
+    input, textarea {
+      display: block;
+      width: 100%;
+      margin-top: .25rem;
+      padding: .55rem;
+      border: 1px solid #8296a5;
+      border-radius: .25rem;
+      font: inherit;
+    }
+
+    textarea { resize: vertical; }
+
+    button, .admin {
+      display: inline-block;
+      padding: .55rem .9rem;
+      border: 1px solid currentColor;
+      border-radius: .3rem;
+      background: var(--primary);
+      color: var(--on-primary);
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .admin { text-decoration: none; }
+    .admin:hover { text-decoration: underline; }
+    button:disabled { opacity: .55; cursor: default; }
+    #admin-note { margin: .5rem 0 0; }
+
+    @media (max-width: 680px) {
+      .layout {
+        grid-template-columns: clamp(5.75rem, 29vw, 7.5rem) minmax(0, 1fr);
+        gap: .5rem;
+        padding: .5rem;
+      }
+
+      nav { padding: .2rem; }
+      nav a { padding: .65rem .2rem; font-size: .8rem; line-height: 1.4; }
+      main { padding: .75rem; }
+      h1 { font-size: 1.35rem; }
+      h2 { font-size: 1.15rem; }
+      .hero { padding: 1rem 0; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="brand" id="brand" href="#/">会社ホームページ</a>
+  </header>
+
+  <div class="layout">
+    <nav id="menu" aria-label="メインメニュー"></nav>
+
+    <main id="main" tabindex="-1">
+      <p id="loading" hidden>読み込み中です。</p>
+      <noscript>
+        <p>このサイトを表示するにはJavaScriptを有効にしてください。</p>
+      </noscript>
+    </main>
+  </div>
+
+  <footer>
+    <a id="admin-link" class="admin" hidden></a>
+    <button id="admin-button" class="admin" type="button"
+      aria-controls="admin-note" aria-expanded="false" hidden></button>
+    <p id="admin-note" hidden>
+      編集先が未設定です。index.html の先頭にあるGitHubの設定を確認してください。
+    </p>
+  </footer>
+
+  <script>
+    "use strict";
+
+    const 本文変数 = document.querySelector("#main");
+    const 会社名リンク変数 = document.querySelector("#brand");
+    const メニュー欄変数 = document.querySelector("#menu");
+    const 管理者リンク変数 = document.querySelector("#admin-link");
+    const 管理者ボタン変数 = document.querySelector("#admin-button");
+    const 管理者案内変数 = document.querySelector("#admin-note");
+
+    function 要素を作る(タグ名変数, 文字変数, クラス名変数) {
+      const 要素変数 = document.createElement(タグ名変数);
+      if (文字変数 != null) 要素変数.textContent = 文字変数;
+      if (クラス名変数) 要素変数.className = クラス名変数;
+      return 要素変数;
+    }
+
+    function リンクを作る(文字変数, リンク先変数) {
+      const リンク変数 = 要素を作る("a", 文字変数);
+      リンク変数.href = リンク先変数;
+      return リンク変数;
+    }
+
+    function メニュー名を取得する(識別名変数) {
+      return 左メニュー変数.find(
+        項目変数 => 項目変数.識別名 === 識別名変数
+      )?.表示名 ?? "";
+    }
+
+    function メニューを作る() {
+      for (const 項目変数 of 左メニュー変数) {
+        const リンク先変数 = 項目変数.識別名 === "home"
+          ? "#/"
+          : "#/" + 項目変数.識別名;
+        const リンク変数 = リンクを作る(項目変数.表示名, リンク先変数);
+        リンク変数.dataset.page = 項目変数.識別名;
+        メニュー欄変数.append(リンク変数);
+      }
+    }
+
+    function 管理者ボタンを設定する() {
+      const 所有者変数 = GitHub所有者変数.trim();
+      const リポジトリ変数 = GitHubリポジトリ名変数.trim();
+      const ブランチ変数 = GitHubブランチ名変数.trim();
+
+      if (所有者変数 && 所有者変数 !== "YOUR_GITHUB_ACCOUNT" &&
+          リポジトリ変数 && ブランチ変数) {
+        const 編集先変数 = [所有者変数, リポジトリ変数].map(encodeURIComponent);
+        管理者リンク変数.textContent = 管理者ボタン名変数;
+        管理者リンク変数.href =
+          `https://github.com/${編集先変数.join("/")}/edit/${encodeURIComponent(ブランチ変数)}/content.json`;
+        管理者リンク変数.hidden = false;
+      } else {
+        管理者ボタン変数.textContent = 管理者ボタン名変数;
+        管理者ボタン変数.hidden = false;
+        管理者ボタン変数.addEventListener("click", () => {
+          管理者案内変数.hidden = !管理者案内変数.hidden;
+          管理者ボタン変数.setAttribute("aria-expanded", String(!管理者案内変数.hidden));
+        });
+      }
+    }
+
+    function 明るさを計算する(色変数) {
+      const 色成分変数 = [1, 3, 5].map(位置変数 => {
+        const 値変数 = parseInt(色変数.slice(位置変数, 位置変数 + 2), 16) / 255;
+        return 値変数 <= 0.04045
+          ? 値変数 / 12.92
+          : ((値変数 + 0.055) / 1.055) ** 2.4;
+      });
+
+      return 0.2126 * 色成分変数[0]
+           + 0.7152 * 色成分変数[1]
+           + 0.0722 * 色成分変数[2];
+    }
+
+    function 配色を適用する(配色変数) {
+      const 対応表変数 = {
+        primary: "--primary",
+        link: "--link",
+        border: "--border",
+        background: "--background",
+        menuHighlight: "--menu-highlight"
+      };
+      const スタイル変数 = document.documentElement.style;
+
+      for (const [項目名変数, CSS名変数] of Object.entries(対応表変数)) {
+        const 色変数 = 配色変数?.[項目名変数];
+        if (typeof 色変数 !== "string" || !/^#[0-9a-f]{6}$/i.test(色変数)) {
+          continue;
+        }
+
+        スタイル変数.setProperty(CSS名変数, 色変数);
+
+        if (項目名変数 === "primary") {
+          const 明るさ変数 = 明るさを計算する(色変数);
+          スタイル変数.setProperty(
+            "--on-primary", 明るさ変数 > 0.179 ? "#000000" : "#ffffff"
+          );
+          スタイル変数.setProperty(
+            "--heading", 明るさ変数 <= 0.183 ? 色変数 : "#123452"
+          );
+        }
+      }
+    }
+
+    function 画像を作る(画像パス変数, 代替文字変数 = "", クラス名変数) {
+      // 例: images/company-logo.png
+      if (typeof 画像パス変数 !== "string" ||
+          !/^images\/[a-z0-9_-]+\.(png|jpe?g|webp|gif)$/i.test(画像パス変数)) {
+        return null;
+      }
+
+      const 画像変数 = 要素を作る("img", null, クラス名変数);
+      画像変数.src = 画像パス変数;
+      画像変数.alt = 代替文字変数;
+      return 画像変数;
+    }
+
+    function 日付順に並べる(一覧変数) {
+      return [...一覧変数].sort((前変数, 後変数) =>
+        String(後変数.date ?? "").localeCompare(String(前変数.date ?? ""))
+      );
+    }
+
+    function 日付を作る(日付変数) {
+      const 日付欄変数 = 要素を作る("time", 日付変数);
+      日付欄変数.dateTime = 日付変数;
+      return 日付欄変数;
+    }
+
+    function 段落を追加する(追加先変数, 文章変数) {
+      if (文章変数) 追加先変数.append(要素を作る("p", 文章変数, "prose"));
+    }
+
+    function お問い合わせフォームを作る(設定変数) {
+      let 送信先変数 = "";
+
+      try {
+        const URL変数 = new URL(設定変数.endpoint);
+        if (URL変数.protocol === "https:") 送信先変数 = URL変数.href;
+      } catch {
+        // 送信先が未設定、またはURLの書き方が正しくない場合です。
+      }
+
+      const フォーム変数 = 要素を作る("form");
+      フォーム変数.method = "post";
+
+      if (送信先変数) {
+        フォーム変数.action = 送信先変数;
+      } else {
+        段落を追加する(フォーム変数, "送信先が未設定のため、現在は送信できません。");
+        フォーム変数.addEventListener("submit", 送信イベント変数 => {
+          送信イベント変数.preventDefault();
+        });
+      }
+
+      const 入力項目一覧変数 = [
+        ["name", "お名前（必須）", "text", true, "name", 120],
+        ["address", "住所（任意）", "text", false, "street-address", 300],
+        ["email", "メールアドレス（必須）", "email", true, "email", 254],
+        ["message", "コメント（必須）", "textarea", true, "", 4000]
+      ];
+
+      for (const [
+        項目名変数, 表示名変数, 入力形式変数, 必須変数,
+        自動入力変数, 最大文字数変数
+      ] of 入力項目一覧変数) {
+        if (項目名変数 === "address" && !住所欄を表示する変数) continue;
+
+        const ラベル変数 = 要素を作る("label", 表示名変数);
+        const 入力欄変数 = 要素を作る(
+          入力形式変数 === "textarea" ? "textarea" : "input"
+        );
+
+        if (入力形式変数 === "textarea") 入力欄変数.rows = 6;
+        else 入力欄変数.type = 入力形式変数;
+
+        入力欄変数.name = 項目名変数;
+        入力欄変数.required = 必須変数;
+        入力欄変数.maxLength = 最大文字数変数;
+        入力欄変数.disabled = !送信先変数;
+        if (自動入力変数) 入力欄変数.autocomplete = 自動入力変数;
+
+        ラベル変数.append(入力欄変数);
+        フォーム変数.append(ラベル変数);
+      }
+
+      段落を追加する(フォーム変数, 設定変数.privacyNotice);
+
+      const 送信ボタン変数 = 要素を作る("button", "送信する");
+      送信ボタン変数.type = "submit";
+      送信ボタン変数.disabled = !送信先変数;
+      フォーム変数.append(送信ボタン変数);
+
+      return フォーム変数;
+    }
+
+    function お知らせと記事を表示する(
+      一覧変数, 見出しタグ変数, 空の場合の文章変数, 画像を表示する変数
+    ) {
+      if (!一覧変数.length) {
+        段落を追加する(本文変数, 空の場合の文章変数);
+      }
+
+      for (const 記事変数 of 日付順に並べる(一覧変数)) {
+        const 記事欄変数 = 要素を作る("article", null, "entry");
+
+        if (記事変数.date) 記事欄変数.append(日付を作る(記事変数.date));
+        記事欄変数.append(要素を作る(見出しタグ変数, 記事変数.title));
+
+        if (画像を表示する変数) {
+          const 写真変数 = 画像を作る(記事変数.image, 記事変数.imageAlt);
+          if (写真変数) 記事欄変数.append(写真変数);
+        }
+
+        段落を追加する(記事欄変数, 記事変数.body);
+        本文変数.append(記事欄変数);
+      }
+    }
+
+    function ページを表示する(掲載データ変数) {
+      const ハッシュ変数 = location.hash;
+      const [経路変数 = "", 作品ID変数 = "", ...余分な経路変数] =
+        ハッシュ変数.startsWith("#/")
+          ? ハッシュ変数.slice(2).split("/")
+          : [ハッシュ変数 ? "not-found" : ""];
+
+      const ページ変数 = 余分な経路変数.length ||
+          (作品ID変数 && 経路変数 !== "works")
+        ? "not-found"
+        : 経路変数 || "home";
+
+      const 会社名変数 = 掲載データ変数.header.text;
+      let ページ名変数 = メニュー名を取得する(ページ変数);
+      本文変数.replaceChildren();
+
+      if (ページ変数 === "home") {
+        const トップ欄変数 = 要素を作る("section", null, "hero");
+        const 見出し変数 = 要素を作る("h1");
+        const ロゴ変数 = 画像を作る(
+          掲載データ変数.home.image,
+          掲載データ変数.home.imageAlt || 会社名変数
+        );
+
+        if (ロゴ変数) 見出し変数.append(ロゴ変数);
+        else 見出し変数.textContent = 会社名変数;
+
+        トップ欄変数.append(見出し変数);
+        本文変数.append(トップ欄変数, 要素を作る("h2", お知らせ見出し変数));
+        お知らせと記事を表示する(
+          掲載データ変数.news, "h3", "現在お知らせはありません。", false
+        );
+
+      } else if (ページ変数 === "works" && 作品ID変数) {
+        const 作品変数 = 掲載データ変数.works.find(
+          項目変数 => encodeURIComponent(項目変数.id) === 作品ID変数
+        );
+        const 一覧名変数 = メニュー名を取得する("works");
+        ページ名変数 = 作品変数?.title || "作品が見つかりません";
+
+        本文変数.append(
+          リンクを作る(`← ${一覧名変数}一覧へ`, "#/works"),
+          要素を作る("h1", ページ名変数)
+        );
+
+        if (作品変数) {
+          const 写真変数 = 画像を作る(作品変数.image, 作品変数.imageAlt, "work-image");
+          if (写真変数) 本文変数.append(写真変数);
+          段落を追加する(本文変数, 作品変数.body);
+        }
+
+      } else if (ページ変数 === "works") {
+        本文変数.append(要素を作る("h1", `${ページ名変数}一覧`));
+
+        if (!掲載データ変数.works.length) {
+          段落を追加する(本文変数, "現在掲載中の作品はありません。");
+        }
+
+        for (const 作品変数 of 掲載データ変数.works) {
+          const 作品欄変数 = 要素を作る("article", null, "entry");
+          const 見出し変数 = 要素を作る("h2");
+          見出し変数.append(リンクを作る(
+            作品変数.title,
+            "#/works/" + encodeURIComponent(作品変数.id)
+          ));
+          作品欄変数.append(見出し変数);
+          段落を追加する(作品欄変数, 作品変数.summary);
+          本文変数.append(作品欄変数);
+        }
+
+      } else if (ページ変数 === "blog") {
+        本文変数.append(要素を作る("h1", ページ名変数));
+        お知らせと記事を表示する(
+          掲載データ変数.blog, "h2", "現在掲載中の記事はありません。", true
+        );
+
+      } else if (ページ変数 === "contact") {
+        本文変数.append(
+          要素を作る("h1", ページ名変数),
+          お問い合わせフォームを作る(掲載データ変数.contact)
+        );
+
+      } else {
+        ページ名変数 = "ページが見つかりません";
+        本文変数.append(
+          要素を作る("h1", ページ名変数),
+          リンクを作る(`${メニュー名を取得する("home")}へ`, "#/")
+        );
+      }
+
+      document.title = `${ページ名変数} | ${会社名変数}`;
+
+      for (const メニューリンク変数 of メニュー欄変数.querySelectorAll("a")) {
+        if (メニューリンク変数.dataset.page === ページ変数) {
+          メニューリンク変数.setAttribute("aria-current", 作品ID変数 ? "true" : "page");
+        } else {
+          メニューリンク変数.removeAttribute("aria-current");
+        }
+      }
+    }
+
+    function 項目一覧にする(値変数) {
+      return Array.isArray(値変数)
+        ? 値変数.filter(項目変数 =>
+            項目変数 && typeof 項目変数 === "object" && !Array.isArray(項目変数)
+          )
+        : [];
+    }
+
+    async function サイトを開始する() {
+      会社名リンク変数.textContent = 初期会社名変数;
+      document.title = 初期会社名変数;
+      メニューを作る();
+      管理者ボタンを設定する();
+      document.querySelector("#loading").hidden = false;
+
+      try {
+        const 応答変数 = await fetch("./content.json", { cache: "no-cache" });
+        if (!応答変数.ok) throw new Error("掲載データを取得できません。");
+
+        const 元データ変数 = await 応答変数.json();
+        const 掲載データ変数 = {
+          theme: 元データ変数?.theme,
+          header: {
+            text: 元データ変数?.header?.text || 初期会社名変数,
+            image: 元データ変数?.header?.image
+          },
+          home: 元データ変数?.home ?? {},
+          news: 項目一覧にする(元データ変数?.news),
+          works: 項目一覧にする(元データ変数?.works).filter(
+            作品変数 => typeof 作品変数.id === "string" && 作品変数.id.trim()
+          ),
+          blog: 項目一覧にする(元データ変数?.blog),
+          contact: 元データ変数?.contact ?? {}
+        };
+
+        配色を適用する(掲載データ変数.theme);
+
+        会社名リンク変数.replaceChildren();
+        const ロゴ変数 = 画像を作る(掲載データ変数.header.image);
+        if (ロゴ変数) 会社名リンク変数.append(ロゴ変数);
+        会社名リンク変数.append(要素を作る("span", 掲載データ変数.header.text));
+
+        function 現在のページを表示する() {
+          try {
+            ページを表示する(掲載データ変数);
+          } catch {
+            本文変数.replaceChildren(要素を作る("p", "掲載データを表示できません。"));
+          }
+        }
+
+        現在のページを表示する();
+        window.addEventListener("hashchange", () => {
+          現在のページを表示する();
+          window.scrollTo(0, 0);
+          本文変数.focus({ preventScroll: true });
+        });
+      } catch {
+        本文変数.replaceChildren(要素を作る(
+          "p",
+          "掲載データを読み込めませんでした。index.html と content.json が同じ場所にあるか、content.json の書き方に誤りがないか確認してください。"
+        ));
+      }
+    }
+
+    サイトを開始する();
+  </script>
+</body>
+</html>
